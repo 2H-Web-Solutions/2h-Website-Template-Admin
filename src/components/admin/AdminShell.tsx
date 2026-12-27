@@ -10,6 +10,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Clock,
   ExternalLink,
   FileText,
   Globe,
@@ -41,6 +42,8 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
   { href: "/admin/pages", label: "Pages", icon: FileText },
   { href: "/admin/seo", label: "SEO", icon: Globe },
   { href: "/admin/media", label: "Media Library", icon: ImageIcon },
+  { href: "/admin/submissions", label: "Submissions", icon: Inbox },
+  { href: "/admin/hours", label: "Hours", icon: Clock },
   { href: "/admin/settings", label: "Settings & Branding", icon: Settings },
 ];
 

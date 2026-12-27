@@ -111,11 +111,13 @@ export const HOMEPAGE_BLOCKS: HomepageBlock[] = [
   {
     name: "Contact",
     source: "CMS",
-    content: "Settings contact email and homepage contact copy",
+    content:
+      "Contact form submissions are stored with the CMS leads list and shown per-form in admin Submissions",
   },
   {
     name: "Footer",
     source: "CMS",
-    content: "Settings: footer text and social links",
+    content:
+      "Settings: footer text, social links, and address; Hours tab for weekly opening times (shown only if filled)",
   },
 ];

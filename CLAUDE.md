@@ -12,8 +12,10 @@ Whenever the user asks AI to create a website, page, section, component, or feat
   - Pages (`/admin/pages`)
   - SEO (`/admin/seo`)
   - Media Library (`/admin/media`)
+  - Submissions (`/admin/submissions`)
+  - Hours (`/admin/hours`)
   - Settings & Branding (`/admin/settings`)
-- **Do NOT create Landing, Sections, Navigation, Posts, Leads, or Agent admin tabs.** Put public homepage/copy in Pages (Home), SEO metadata in SEO, files in Media, and brand in Settings.
+- **Do NOT create Landing, Sections, Navigation, Posts, Leads, or Agent admin tabs.** Put public homepage/copy in Pages (Home), SEO metadata in SEO, files in Media, form inbox in Submissions, opening hours in Hours, address and brand in Settings.
 - **Show everything in those existing tabs.** A new public page belongs under Pages. Do not add a new sidebar item for it.
 - **Display-first (No forced hardcoding ban):** Do not restrict how public pages are built, and do not force editing/CRUD controls in `/admin` unless the user explicitly asks for them. The strict requirement is that **everything created is visible in `/admin`**.
 - **Always run `npm run build`** after creating or changing the site. A task is not done if the static export fails.

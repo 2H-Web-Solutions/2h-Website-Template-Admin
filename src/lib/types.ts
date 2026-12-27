@@ -62,6 +62,37 @@ export interface SocialLinks {
   facebook: string;
 }
 
+export interface SiteAddress {
+  line1: string;
+  line2: string;
+  city: string;
+  region: string;
+  postalCode: string;
+  country: string;
+}
+
+export type WeekDay =
+  | "monday"
+  | "tuesday"
+  | "wednesday"
+  | "thursday"
+  | "friday"
+  | "saturday"
+  | "sunday";
+
+export interface OpeningHoursDay {
+  day: WeekDay;
+  label: string;
+  open: string;
+  close: string;
+  closed: boolean;
+}
+
+export interface OpeningHours {
+  note: string;
+  days: OpeningHoursDay[];
+}
+
 export interface SiteSettings {
   siteName: string;
   tagline: string;
@@ -74,6 +105,7 @@ export interface SiteSettings {
   textColor?: string;
   footerText: string;
   contactEmail: string;
+  address: SiteAddress;
   maintenanceMode: boolean;
   showAdminLink: boolean;
   seoTitle: string;
@@ -131,6 +163,8 @@ export type LeadStatus = "new" | "read" | "archived";
 
 export interface LeadSubmission {
   id: string;
+  formId: string;
+  formLabel: string;
   name: string;
   email: string;
   phone?: string;
@@ -139,6 +173,7 @@ export interface LeadSubmission {
   source: string;
   status: LeadStatus;
   createdAt: string;
+  fields?: Record<string, string>;
 }
 
 export interface BlogPost {
@@ -170,5 +205,6 @@ export interface CmsDatabase {
   media: MediaItem[];
   landing: LandingConfig;
   settings: SiteSettings;
+  openingHours: OpeningHours;
   admin: AdminAccount;
 }

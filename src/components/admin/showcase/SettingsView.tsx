@@ -11,6 +11,7 @@ import {
   Link2,
   Linkedin,
   Mail,
+  MapPin,
   Palette,
   Quote,
   Settings,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { AdminPremiumHeader } from "@/components/admin/AdminPremiumHeader";
 import { HUB_ELEVATED_CARD_CLASS, HUB_ICON_WELL_CLASS } from "@/lib/surfaces";
+import { formatAddressLines, hasAddress } from "@/lib/business";
 import type { SiteSettings, SocialLinks } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -128,6 +130,16 @@ function Swatch({ label, color }: { label: string; color?: string }) {
 export function SettingsView({ settings }: { settings: SiteSettings }) {
   const accent = settings.accentColor;
   const connected = SOCIALS.filter(({ key }) => settings.socialLinks[key]).length;
+  const addressLines = formatAddressLines(settings.address);
+  const addressFilled = hasAddress(settings.address);
+  const addressFields: { label: string; value: string }[] = [
+    { label: "Street", value: settings.address.line1 },
+    { label: "Line 2", value: settings.address.line2 },
+    { label: "City", value: settings.address.city },
+    { label: "Region", value: settings.address.region },
+    { label: "Postal code", value: settings.address.postalCode },
+    { label: "Country", value: settings.address.country },
+  ];
   const identity: { label: string; value: string; Icon: LucideIcon; mono?: boolean }[] = [
     { label: "Site name", value: settings.siteName, Icon: Type },
     { label: "Tagline", value: settings.tagline, Icon: Quote },
@@ -271,6 +283,37 @@ export function SettingsView({ settings }: { settings: SiteSettings }) {
           </div>
         </Card>
       </div>
+
+      <Card
+        title="Address"
+        description="Empty by default. Public pages only show this when a site fills it."
+        icon={MapPin}
+        aside={
+          <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-white/60">
+            {addressFilled ? "On public site" : "Hidden on public site"}
+          </span>
+        }
+      >
+        {addressFilled ? (
+          <p className="mb-4 text-sm leading-relaxed text-white/80">
+            {addressLines.join(", ")}
+          </p>
+        ) : null}
+        <dl className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-white/[0.02] outline outline-1 outline-white/[0.06]">
+          {addressFields.map(({ label, value }) => (
+            <div
+              key={label}
+              className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-white/[0.03]"
+            >
+              <dt className="w-28 shrink-0 text-xs text-white/45">{label}</dt>
+              <dd className="min-w-0 flex-1 truncate text-[13px] text-white/90" title={value}>
+                {value || <span className="text-white/30">—</span>}
+              </dd>
+              {value ? <CopyButton value={value} label={label} /> : <span className="size-7" />}
+            </div>
+          ))}
+        </dl>
+      </Card>
     </div>
   );
 }

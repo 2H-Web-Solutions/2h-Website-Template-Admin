@@ -2,6 +2,12 @@ import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
 import { hashPassword } from "./auth";
+import {
+  emptyAddress,
+  emptyOpeningHours,
+  normalizeAddress,
+  normalizeOpeningHours,
+} from "./business";
 import type {
   AdminAccount,
   BlogPost,
@@ -46,6 +52,7 @@ function createDefaultDatabase(): CmsDatabase {
       accentColor: "#c6f532",
       footerText: `© ${new Date().getFullYear()} ${defaultSiteName}. All rights reserved.`,
       contactEmail: defaultEmail,
+      address: emptyAddress(),
       maintenanceMode: false,
       showAdminLink: true,
       seoTitle: `${defaultSiteName} — Coming Soon`,
@@ -69,7 +76,7 @@ function createDefaultDatabase(): CmsDatabase {
       primaryCtaLabel: "Open Admin Panel",
       primaryCtaHref: "/admin",
       secondaryCtaLabel: "Contact Team",
-      secondaryCtaHref: "#contact",
+      secondaryCtaHref: "/contact",
       heroImage: "",
       features: [
         {
@@ -115,6 +122,23 @@ function createDefaultDatabase(): CmsDatabase {
         createdAt: "2026-12-01T10:00:00.000Z",
         updatedAt: "2026-12-21T10:00:00.000Z",
       },
+      {
+        id: "page-contact",
+        title: "Contact",
+        slug: "contact",
+        excerpt:
+          "Send a message. Submissions appear in the admin Submissions inbox.",
+        content:
+          "# Get in touch\n\nUse the form below and we will reply as soon as we can.",
+        coverImage: "",
+        status: "published",
+        showInNav: true,
+        navOrder: 1,
+        seoTitle: "Contact",
+        seoDescription: "Send a message.",
+        createdAt: "2026-12-26T10:00:00.000Z",
+        updatedAt: "2026-12-26T10:00:00.000Z",
+      },
     ],
     posts: [
       {
@@ -137,6 +161,7 @@ function createDefaultDatabase(): CmsDatabase {
       },
     ],
     leads: [],
+    openingHours: emptyOpeningHours(),
     sections: [],
     navigation: {
       headerLinks: [
@@ -168,7 +193,9 @@ function normalizeDb(raw: Partial<CmsDatabase>): CmsDatabase {
         ...defaults.settings.socialLinks,
         ...(raw.settings?.socialLinks ?? {}),
       },
+      address: normalizeAddress(raw.settings?.address),
     },
+    openingHours: normalizeOpeningHours(raw.openingHours),
     landing: { ...defaults.landing, ...(raw.landing ?? {}) },
     navigation: {
       ...defaults.navigation,
@@ -247,6 +274,10 @@ export async function updateSettings(
       ...db.settings.socialLinks,
       ...(patch.socialLinks ?? {}),
     },
+    address: normalizeAddress({
+      ...db.settings.address,
+      ...(patch.address ?? {}),
+    }),
   };
   await writeCmsDb(db);
   return db.settings;

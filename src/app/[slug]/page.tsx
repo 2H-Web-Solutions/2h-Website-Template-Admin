@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar } from "lucide-react";
+import { BusinessDetails } from "@/components/site/BusinessDetails";
+import { ContactForm } from "@/components/site/ContactForm";
 import { HeroImageSlider } from "@/components/site/HeroImageSlider";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -117,6 +119,30 @@ export default async function DynamicCmsPage({ params }: PageProps) {
             />
           </div>
 
+          {page.slug === "contact" ? (
+            <div
+              className={cn(
+                "relative mt-8 overflow-hidden rounded-3xl p-6 sm:p-10",
+                HUB_ELEVATED_CARD_CLASS
+              )}
+            >
+              <div aria-hidden className={HUB_CARD_WASH_TOP} />
+              <div className="relative grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start">
+                <div>
+                  <h2 className="mb-6 text-xl font-semibold tracking-tight text-white">
+                    Send a message
+                  </h2>
+                  <ContactForm formId="contact" formLabel="Contact" />
+                </div>
+                <BusinessDetails
+                  address={db.settings.address}
+                  hours={db.openingHours}
+                  className="space-y-8"
+                />
+              </div>
+            </div>
+          ) : null}
+
           {/* Optional CMS sections from data/cms-data.json */}
           {pageSections.length > 0 ? (
             <div className="mt-10 space-y-6">
@@ -178,7 +204,11 @@ export default async function DynamicCmsPage({ params }: PageProps) {
         </article>
       </main>
 
-      <SiteFooter settings={db.settings} navPages={navPages} />
+      <SiteFooter
+        settings={db.settings}
+        navPages={navPages}
+        openingHours={db.openingHours}
+      />
     </div>
   );
 }

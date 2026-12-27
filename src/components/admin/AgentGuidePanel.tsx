@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 const AGENT_PROMPT = `When building or updating pages in this Next.js CMS Template:
 1. Store ALL editable page text, headings, buttons, and image URLs inside data/cms-data.json (under "pages", "media", and "settings").
 2. Use readCmsDb() from "@/lib/cms-store" in Server Components so every page renders live from the CMS.
-3. Never add admin sidebar tabs. Only Dashboard, Pages, SEO, Media Library, and Settings exist. Do not create Landing, Sections, or Navigation admin pages.
+3. Never add admin sidebar tabs. Only Dashboard, Pages, SEO, Media Library, Submissions, Hours, and Settings exist. Do not create Landing, Sections, or Navigation admin pages.
 4. Always run npm run build. The site is a static export (output: "export").`;
 
 type Props = {
@@ -70,7 +70,8 @@ export function AgentGuidePanel({ counts }: Props) {
               { method: "GET", path: "/admin/pages", desc: "View and inspect CMS pages" },
               { method: "GET", path: "/admin/seo", desc: "Rank Math scores and Google previews" },
               { method: "GET", path: "/admin/media", desc: "Media library" },
-              { method: "GET", path: "/admin/settings", desc: "Brand, contact, and site settings" },
+              { method: "GET", path: "/admin/hours", desc: "Opening and closing hours" },
+              { method: "GET", path: "/admin/settings", desc: "Brand, contact, address, and site settings" },
             ].map((ep) => (
               <div
                 key={ep.path}

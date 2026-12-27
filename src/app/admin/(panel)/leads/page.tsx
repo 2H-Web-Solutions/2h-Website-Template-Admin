@@ -1,7 +1,7 @@
-import { LeadsView } from "@/components/admin/showcase/ShowcaseViews";
+import { SubmissionsManager } from "@/components/admin/SubmissionsManager";
 import { readCmsDb } from "@/lib/cms-store";
 
 export default async function AdminLeadsPage() {
   const db = await readCmsDb();
-  return <LeadsView leads={db.leads} />;
+  return <SubmissionsManager initialLeads={db.leads} />;
 }

@@ -95,7 +95,11 @@ export default async function BlogPostPage({ params }: Props) {
           />
         </article>
       </main>
-      <SiteFooter settings={db.settings} navPages={navPages} />
+      <SiteFooter
+        settings={db.settings}
+        navPages={navPages}
+        openingHours={db.openingHours}
+      />
     </div>
   );
 }

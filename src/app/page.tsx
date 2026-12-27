@@ -9,6 +9,7 @@ import {
   Sparkles,
   Wrench,
 } from "lucide-react";
+import { BusinessDetails } from "@/components/site/BusinessDetails";
 import { readCmsDb } from "@/lib/cms-store";
 import { renderMarkdownToHtml } from "@/lib/markdown";
 import {
@@ -91,11 +92,6 @@ export default async function HomePage() {
       </div>
     );
   }
-
-  const contactHref =
-    landing.contactEmail || settings.contactEmail
-      ? `mailto:${landing.contactEmail || settings.contactEmail}`
-      : landing.secondaryCtaHref || "/admin";
 
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden bg-[#050506] text-foreground selection:bg-primary selection:text-black">
@@ -216,13 +212,13 @@ export default async function HomePage() {
             ) : null}
 
             {landing.secondaryCtaLabel ? (
-              <a
-                href={contactHref}
+              <Link
+                href="/contact"
                 className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-6 py-2.5 text-sm font-medium text-zinc-100 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-white/[0.07]"
               >
                 <Mail className="size-4 text-primary" />
                 {landing.secondaryCtaLabel}
-              </a>
+              </Link>
             ) : null}
           </div>
         ) : null}
@@ -279,10 +275,16 @@ export default async function HomePage() {
         ) : null}
       </main>
 
-      {/* Subtle footer line */}
-      <footer className="relative z-10 pb-4 text-center text-[11px] text-zinc-600">
-        {settings.footerText ||
-          `© ${new Date().getFullYear()} ${settings.siteName}`}
+      <footer className="relative z-10 space-y-6 px-4 pb-6">
+        <BusinessDetails
+          address={settings.address}
+          hours={db.openingHours}
+          className="mx-auto grid max-w-xl gap-8 sm:grid-cols-2"
+        />
+        <p className="text-center text-[11px] text-zinc-600">
+          {settings.footerText ||
+            `© ${new Date().getFullYear()} ${settings.siteName}`}
+        </p>
       </footer>
     </div>
   );

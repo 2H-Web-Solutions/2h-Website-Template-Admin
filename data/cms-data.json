@@ -13,6 +13,14 @@
     "accentColor": "#c6f532",
     "footerText": "© 2026 2H Websolutions. All rights reserved.",
     "contactEmail": "admin@2hwebsolutions.com",
+    "address": {
+      "line1": "",
+      "line2": "",
+      "city": "",
+      "region": "",
+      "postalCode": "",
+      "country": ""
+    },
     "maintenanceMode": false,
     "showAdminLink": true,
     "seoTitle": "2H Websolutions — Ready to Build",
@@ -38,7 +46,7 @@
     "primaryCtaLabel": "Open Admin Panel",
     "primaryCtaHref": "/admin",
     "secondaryCtaLabel": "Contact Team",
-    "secondaryCtaHref": "#contact",
+    "secondaryCtaHref": "/contact",
     "heroImage": "",
     "features": [
       {
@@ -77,6 +85,22 @@
       "focusKeyword": "nextjs cms",
       "createdAt": "2026-12-01T10:00:00.000Z",
       "updatedAt": "2026-12-21T10:00:00.000Z"
+    },
+    {
+      "id": "page-contact",
+      "title": "Contact",
+      "slug": "contact",
+      "excerpt": "Send a message. Submissions appear in the admin Submissions inbox.",
+      "content": "# Get in touch\n\nUse the form below and we will reply as soon as we can.",
+      "coverImage": "",
+      "status": "published",
+      "showInNav": true,
+      "navOrder": 1,
+      "seoTitle": "Contact",
+      "seoDescription": "Send a message to 2H Websolutions.",
+      "focusKeyword": "contact",
+      "createdAt": "2026-12-26T10:00:00.000Z",
+      "updatedAt": "2026-12-26T10:00:00.000Z"
     }
   ],
   "posts": [
@@ -98,6 +122,18 @@
       "updatedAt": "2026-12-21T10:00:00.000Z"
     }
   ],
+  "openingHours": {
+    "note": "",
+    "days": [
+      { "day": "monday", "label": "Monday", "open": "", "close": "", "closed": false },
+      { "day": "tuesday", "label": "Tuesday", "open": "", "close": "", "closed": false },
+      { "day": "wednesday", "label": "Wednesday", "open": "", "close": "", "closed": false },
+      { "day": "thursday", "label": "Thursday", "open": "", "close": "", "closed": false },
+      { "day": "friday", "label": "Friday", "open": "", "close": "", "closed": false },
+      { "day": "saturday", "label": "Saturday", "open": "", "close": "", "closed": false },
+      { "day": "sunday", "label": "Sunday", "open": "", "close": "", "closed": false }
+    ]
+  },
   "leads": [],
   "sections": [],
   "navigation": {
@@ -109,7 +145,7 @@
       }
     ],
     "headerCtaLabel": "Contact",
-    "headerCtaHref": "#contact",
+    "headerCtaHref": "/contact",
     "footerLinks": [
       {
         "id": "foot-home",

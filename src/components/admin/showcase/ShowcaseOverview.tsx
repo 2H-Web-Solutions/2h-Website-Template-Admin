@@ -7,13 +7,12 @@ import {
   ArrowUpRight,
   ExternalLink,
   Image as ImageIcon,
-  Inbox,
   LayoutDashboard,
-  Mail,
   Newspaper,
   Palette,
 } from "lucide-react";
 import { AdminPremiumHeader } from "@/components/admin/AdminPremiumHeader";
+import { DashboardMessages } from "@/components/admin/DashboardMessages";
 import { getPageSeoText, getSeoReport } from "@/lib/seo-score";
 import {
   HUB_CARD_WASH_TOP,
@@ -98,8 +97,6 @@ export function ShowcaseOverview({
   const publishedPosts = [...posts]
     .filter((p) => p.status === "published")
     .sort((a, b) => (b.publishedAt || b.createdAt).localeCompare(a.publishedAt || a.createdAt));
-  const newLeads = leads.filter((l) => l.status === "new");
-  const latestLeads = [...leads].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
   const latestMedia = [...media]
     .sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt))
     .slice(0, 4);
@@ -349,30 +346,7 @@ export function ShowcaseOverview({
             )}
           </ActivityColumn>
 
-          <ActivityColumn
-            icon={Inbox}
-            title="Messages"
-            count={newLeads.length}
-            countTone={newLeads.length > 0 ? "live" : undefined}
-          >
-            {latestLeads.length ? (
-              <ul className="space-y-2">
-                {latestLeads.map((lead) => (
-                  <li
-                    key={lead.id}
-                    className={cn(HUB_ELEVATED_INSET_CLASS, "rounded-xl px-3 py-2.5")}
-                  >
-                    <p className="truncate text-sm font-medium text-white">{lead.name}</p>
-                    <p className="mt-0.5 truncate text-[11px] text-white/45">
-                      {lead.subject || lead.message}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyHint icon={Mail} text="No messages yet." />
-            )}
-          </ActivityColumn>
+          <DashboardMessages />
 
           <ActivityColumn icon={ImageIcon} title="Recent media" count={media.length}>
             {latestMedia.length ? (
