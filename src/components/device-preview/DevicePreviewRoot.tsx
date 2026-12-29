@@ -2,6 +2,17 @@
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 
+const isLocalPreviewHost = () => {
+    if (typeof window === "undefined") return false;
+    const host = window.location.hostname;
+    return (
+        host === "localhost" ||
+        host === "127.0.0.1" ||
+        host === "::1" ||
+        host.endsWith(".localhost")
+    );
+};
+
 const PREVIEW_PARAM = "hub_preview";
 const POS_KEY = "hub-device-bar-pos";
 const LIME = "#c6f532";
@@ -130,10 +141,17 @@ const Seg = ({ active, disabled, label, onClick, children }: SegProps) => (
 );
 
 export const DevicePreviewRoot = ({ children }: { children: ReactNode }) => {
-  if (process.env.NODE_ENV !== "development") {
-    return <>{children}</>;
-  }
-  return <DevicePreviewDev>{children}</DevicePreviewDev>;
+    const [localPreview, setLocalPreview] = useState(false);
+
+    useEffect(() => {
+        setLocalPreview(isLocalPreviewHost());
+    }, []);
+
+    if (!localPreview) {
+        return <>{children}</>;
+    }
+
+    return <DevicePreviewDev>{children}</DevicePreviewDev>;
 };
 
 const DevicePreviewDev = ({ children }: { children: ReactNode }) => {
