@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
-import { DevicePreviewRoot } from "@/components/device-preview/DevicePreviewRoot";
 import { readCmsDb } from "@/lib/cms-store";
 import "./globals.css";
 
@@ -42,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   const db = await readCmsDb();
   const isHex = (v?: string) => Boolean(v && /^#[0-9a-fA-F]{6}$/.test(v));
@@ -68,6 +67,14 @@ export default async function RootLayout({
     "--foreground": foreground,
   } as CSSProperties;
 
+  let body: ReactNode = children;
+  if (process.env.NODE_ENV === "development") {
+    const { DevicePreviewRoot } = await import(
+      "@/components/device-preview/DevicePreviewRoot"
+    );
+    body = <DevicePreviewRoot>{children}</DevicePreviewRoot>;
+  }
+
   return (
     <html
       lang="en"
@@ -75,7 +82,7 @@ export default async function RootLayout({
       style={themeVars}
     >
       <body className="min-h-screen bg-background text-foreground antialiased">
-        <DevicePreviewRoot>{children}</DevicePreviewRoot>
+        {body}
       </body>
     </html>
   );

@@ -17,7 +17,11 @@ export default async function BlogIndexPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-black text-foreground">
-      <SiteHeader settings={db.settings} navPages={navPages} />
+      <SiteHeader
+        settings={db.settings}
+        navPages={navPages}
+        navigation={db.navigation}
+      />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-14 sm:px-6">
         <div className="mb-10">
           <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">

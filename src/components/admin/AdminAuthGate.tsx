@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AdminScreenLoading } from "@/components/admin/AdminRouteLoading";
 import { AdminShell } from "@/components/admin/AdminShell";
 import {
   readAdminSession,
@@ -32,11 +33,7 @@ export function AdminAuthGate({
   }, [router]);
 
   if (!checked || !session) {
-    return (
-      <div className="flex min-h-svh items-center justify-center bg-black text-sm text-white/50">
-        Checking session...
-      </div>
-    );
+    return <AdminScreenLoading />;
   }
 
   return (

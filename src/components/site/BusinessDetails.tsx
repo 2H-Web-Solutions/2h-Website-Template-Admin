@@ -33,11 +33,7 @@ export function BusinessDetails({
             Address
           </p>
           <address className="text-sm leading-relaxed text-white/75 not-italic">
-            {addressLines.map((line) => (
-              <span key={line} className="block">
-                {line}
-              </span>
-            ))}
+            {addressLines[0]}
           </address>
         </div>
       ) : null}

@@ -4,5 +4,5 @@ import { readCmsDb } from "@/lib/cms-store";
 export default async function AdminSettingsPage() {
   const db = await readCmsDb();
 
-  return <SettingsView settings={db.settings} />;
+  return <SettingsView settings={db.settings} navigation={db.navigation} />;
 }

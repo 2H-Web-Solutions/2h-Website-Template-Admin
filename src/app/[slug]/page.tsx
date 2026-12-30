@@ -59,7 +59,11 @@ export default async function DynamicCmsPage({ params }: PageProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-black text-foreground">
-      <SiteHeader settings={db.settings} navPages={navPages} />
+      <SiteHeader
+        settings={db.settings}
+        navPages={navPages}
+        navigation={db.navigation}
+      />
 
       <main className="relative flex-1">
         <div

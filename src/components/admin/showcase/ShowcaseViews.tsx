@@ -22,6 +22,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AdminPremiumHeader } from "@/components/admin/AdminPremiumHeader";
+import { LivePreviewFrame } from "@/components/admin/LivePreviewFrame";
 import { RankMathSeoPanel } from "@/components/admin/RankMathSeoPanel";
 import { getPageSeoText } from "@/lib/seo-score";
 import {
@@ -174,16 +175,13 @@ export function PagePreviewCard({ page }: { page: CmsPage }) {
       href={`/admin/pages/${page.id}`}
       className="group relative block h-[290px] overflow-hidden rounded-[1.5rem] border border-white/[0.1] bg-[#111111] transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-[0_16px_44px_-16px_rgba(198,245,50,0.22)]"
     >
-      <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0e0e0e]">
-        <iframe
-          src={href}
-          title={`Preview of ${page.title}`}
-          tabIndex={-1}
-          loading="lazy"
-          className="h-[300%] w-[300%] origin-top-left scale-[0.3334] border-0 bg-white"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/25" />
-      </div>
+      <LivePreviewFrame
+        src={href}
+        title={`Preview of ${page.title}`}
+        lazy
+        className="pointer-events-none absolute inset-0"
+        iframeClassName="h-[300%] w-[300%] origin-top-left scale-[0.3334]"
+      />
 
       <span
         className={cn(
@@ -735,14 +733,14 @@ export function PageDetailView({
           <div className="flex justify-center bg-[#111111] p-3 sm:p-4">
             <div
               className={cn(
-                "overflow-hidden rounded-xl border border-white/[0.1] bg-white shadow-2xl transition-all duration-300",
+                "overflow-hidden rounded-xl outline outline-1 outline-[#2e2e2e] transition-all duration-300",
                 previewMode === "mobile" ? "w-[390px] max-w-full" : "w-full"
               )}
             >
-              <iframe
+              <LivePreviewFrame
                 src={liveUrl}
                 title={`Live preview of ${page.title}`}
-                className="h-[780px] w-full border-0 bg-white"
+                iframeClassName="h-[780px] w-full"
               />
             </div>
           </div>

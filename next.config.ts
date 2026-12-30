@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_ADMIN_EMAIL: adminEmail,
     NEXT_PUBLIC_ADMIN_NAME: adminName,
     NEXT_PUBLIC_ADMIN_PASSWORD_HASH: sha256Hex(adminPassword),
+    NEXT_PUBLIC_CMS_SAVE_URL:
+      process.env.NODE_ENV === "development"
+        ? "http://127.0.0.1:3010/cms"
+        : "",
   },
 };
 

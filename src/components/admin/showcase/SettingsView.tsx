@@ -1,28 +1,29 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Check,
   Copy,
   Facebook,
   Github,
-  Globe,
   Instagram,
   Link2,
   Linkedin,
-  Mail,
+  Loader2,
   MapPin,
   Palette,
-  Quote,
+  Save,
   Settings,
   Twitter,
   Type,
   type LucideIcon,
 } from "lucide-react";
 import { AdminPremiumHeader } from "@/components/admin/AdminPremiumHeader";
-import { HUB_ELEVATED_CARD_CLASS, HUB_ICON_WELL_CLASS } from "@/lib/surfaces";
-import { formatAddressLines, hasAddress } from "@/lib/business";
-import type { SiteSettings, SocialLinks } from "@/lib/types";
+import { emptyAddress, formatAddressLine, hasAddress } from "@/lib/business";
+import { canSaveCmsLocally, saveCmsPatch } from "@/lib/cms-client-save";
+import { HUB_ELEVATED_CARD_CLASS, HUB_FIELD_CLASS, HUB_ICON_WELL_CLASS } from "@/lib/surfaces";
+import type { NavigationConfig, SiteSettings, SocialLinks } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const SOCIALS: { key: keyof SocialLinks; label: string; Icon: LucideIcon }[] = [
@@ -127,39 +128,114 @@ function Swatch({ label, color }: { label: string; color?: string }) {
   );
 }
 
-export function SettingsView({ settings }: { settings: SiteSettings }) {
+function Field({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  type?: string;
+}) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-xs font-medium text-white/75">{label}</span>
+      <input
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className={HUB_FIELD_CLASS}
+      />
+    </label>
+  );
+}
+
+export function SettingsView({
+  settings: initialSettings,
+  navigation: initialNavigation,
+}: {
+  settings: SiteSettings;
+  navigation: NavigationConfig;
+}) {
+  const router = useRouter();
+  const [settings, setSettings] = useState(initialSettings);
+  const [ctaLabel, setCtaLabel] = useState(initialNavigation.headerCtaLabel);
+  const [ctaHref, setCtaHref] = useState(initialNavigation.headerCtaHref);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
   const accent = settings.accentColor;
   const connected = SOCIALS.filter(({ key }) => settings.socialLinks[key]).length;
-  const addressLines = formatAddressLines(settings.address);
   const addressFilled = hasAddress(settings.address);
-  const addressFields: { label: string; value: string }[] = [
-    { label: "Street", value: settings.address.line1 },
-    { label: "Line 2", value: settings.address.line2 },
-    { label: "City", value: settings.address.city },
-    { label: "Region", value: settings.address.region },
-    { label: "Postal code", value: settings.address.postalCode },
-    { label: "Country", value: settings.address.country },
-  ];
-  const identity: { label: string; value: string; Icon: LucideIcon; mono?: boolean }[] = [
-    { label: "Site name", value: settings.siteName, Icon: Type },
-    { label: "Tagline", value: settings.tagline, Icon: Quote },
-    { label: "Site URL", value: settings.siteUrl, Icon: Link2, mono: true },
-    { label: "Contact email", value: settings.contactEmail, Icon: Mail, mono: true },
-    { label: "Footer text", value: settings.footerText, Icon: Type },
-  ];
+
+  async function handleSave() {
+    setSaving(true);
+    setMessage("");
+    setError("");
+    const result = await saveCmsPatch({
+      settings: {
+        siteName: settings.siteName,
+        tagline: settings.tagline,
+        siteUrl: settings.siteUrl,
+        contactEmail: settings.contactEmail,
+        footerText: settings.footerText,
+        address: settings.address,
+        socialLinks: settings.socialLinks,
+      },
+      navigation: {
+        headerCtaLabel: ctaLabel,
+        headerCtaHref: ctaHref,
+      },
+    });
+    setSaving(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setMessage("Settings saved. Refresh the public site to see them.");
+    router.refresh();
+  }
 
   return (
     <div className="space-y-6">
       <AdminPremiumHeader
         icon={Settings}
         title="Settings & Branding"
-        eyebrow="Read-only view"
-        badgeLabel="View only"
+        eyebrow="Simple edits"
+        badgeLabel={canSaveCmsLocally() ? "Editable" : "Dev save"}
         stats={[
           { label: "accent", value: accent.toUpperCase() },
           { label: "maintenance", value: settings.maintenanceMode ? "on" : "off" },
         ]}
+        actions={
+          <button
+            type="button"
+            onClick={() => void handleSave()}
+            disabled={saving}
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-black shadow-[0_8px_18px_-10px_rgba(198,245,50,0.65)] transition-transform hover:scale-[1.02] disabled:opacity-60"
+          >
+            {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
+            Save settings
+          </button>
+        }
       />
+
+      {message ? (
+        <p className="rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
+          {message}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          {error}
+        </p>
+      ) : null}
 
       <section className={cn(HUB_ELEVATED_CARD_CLASS, "relative overflow-hidden rounded-[1.75rem]")}>
         <div
@@ -192,23 +268,10 @@ export function SettingsView({ settings }: { settings: SiteSettings }) {
             {settings.tagline ? (
               <p className="mt-1 max-w-xl text-sm text-white/55">{settings.tagline}</p>
             ) : null}
-            <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1 font-mono text-white/70">
-                <Globe className="size-3" />
-                {settings.siteUrl.replace(/^https?:\/\//, "")}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1 font-mono text-white/50">
-                {settings.logoUrl || "No logo file"}
-              </span>
-            </div>
+            <p className="mt-3 text-[11px] text-white/40">
+              Logo, favicon, and colors stay view-only.
+            </p>
           </div>
-          {settings.faviconUrl ? (
-            <div className="flex flex-col items-center gap-2 rounded-2xl bg-white/[0.03] px-4 py-3 outline outline-1 outline-white/[0.07]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={settings.faviconUrl} alt="Favicon" className="size-8 rounded-md" />
-              <span className="text-[10px] text-white/45">Favicon</span>
-            </div>
-          ) : null}
         </div>
         <div className="relative grid grid-cols-2 gap-3 border-t border-white/[0.06] p-4 sm:grid-cols-4 sm:p-5">
           <Swatch label="Primary" color={accent} />
@@ -220,66 +283,90 @@ export function SettingsView({ settings }: { settings: SiteSettings }) {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Card title="Site identity" description="Name, tagline, URL and contact basics." icon={Type}>
-          <dl className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-white/[0.02] outline outline-1 outline-white/[0.06]">
-            {identity.map(({ label, value, Icon, mono }) => (
-              <div key={label} className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-white/[0.03]">
-                <Icon className="size-4 shrink-0 text-white/30" />
-                <dt className="w-28 shrink-0 text-xs text-white/45">{label}</dt>
-                <dd
-                  className={cn(
-                    "min-w-0 flex-1 truncate text-[13px] text-white/90",
-                    mono && "font-mono text-xs"
-                  )}
-                  title={value}
-                >
-                  {value || <span className="text-white/30">Not set</span>}
-                </dd>
-                {value ? <CopyButton value={value} label={label} /> : <span className="size-7" />}
-              </div>
-            ))}
-          </dl>
+          <div className="grid gap-3">
+            <Field
+              label="Site name"
+              value={settings.siteName}
+              onChange={(siteName) => setSettings((current) => ({ ...current, siteName }))}
+            />
+            <Field
+              label="Tagline"
+              value={settings.tagline}
+              onChange={(tagline) => setSettings((current) => ({ ...current, tagline }))}
+            />
+            <Field
+              label="Site URL"
+              type="url"
+              value={settings.siteUrl}
+              onChange={(siteUrl) => setSettings((current) => ({ ...current, siteUrl }))}
+              placeholder="https://example.com"
+            />
+            <Field
+              label="Contact email"
+              type="email"
+              value={settings.contactEmail}
+              onChange={(contactEmail) => setSettings((current) => ({ ...current, contactEmail }))}
+            />
+            <Field
+              label="Footer text"
+              value={settings.footerText}
+              onChange={(footerText) => setSettings((current) => ({ ...current, footerText }))}
+            />
+          </div>
         </Card>
 
         <Card
-          title="Social links"
-          description="Profiles linked from the footer."
-          icon={Globe}
+          title="Links"
+          description="Header button and social profiles."
+          icon={Link2}
           aside={
             <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-white/60 tabular-nums">
               {connected}/{SOCIALS.length} connected
             </span>
           }
         >
-          <div className="grid gap-2 sm:grid-cols-2">
-            {SOCIALS.map(({ key, label, Icon }) => {
-              const url = settings.socialLinks[key];
-              return (
-                <div
-                  key={key}
+          <div className="mb-4 grid gap-3 sm:grid-cols-2">
+            <Field
+              label="Header button label"
+              value={ctaLabel}
+              onChange={setCtaLabel}
+              placeholder="Get in touch"
+            />
+            <Field
+              label="Header button URL"
+              value={ctaHref}
+              onChange={setCtaHref}
+              placeholder="/contact"
+            />
+          </div>
+          <div className="grid gap-3">
+            {SOCIALS.map(({ key, label, Icon }) => (
+              <label key={key} className="flex items-center gap-3">
+                <span
                   className={cn(
-                    "flex items-center gap-3 rounded-2xl p-3 outline outline-1 transition-colors",
-                    url
-                      ? "bg-primary/[0.05] outline-primary/20"
-                      : "bg-white/[0.02] outline-dashed outline-white/[0.1]"
+                    "flex size-9 shrink-0 items-center justify-center rounded-xl",
+                    settings.socialLinks[key]
+                      ? "bg-primary/15 text-primary"
+                      : "bg-white/[0.05] text-white/35"
                   )}
                 >
-                  <span
-                    className={cn(
-                      "flex size-9 shrink-0 items-center justify-center rounded-xl",
-                      url ? "bg-primary/15 text-primary" : "bg-white/[0.05] text-white/35"
-                    )}
-                  >
-                    <Icon className="size-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-white/85">{label}</p>
-                    <p className={cn("truncate text-[11px]", url ? "font-mono text-white/55" : "text-white/30")}>
-                      {url || "Not linked yet"}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
+                  <Icon className="size-4" />
+                </span>
+                <span className="w-24 shrink-0 text-xs text-white/70">{label}</span>
+                <input
+                  type="url"
+                  value={settings.socialLinks[key]}
+                  onChange={(e) =>
+                    setSettings((current) => ({
+                      ...current,
+                      socialLinks: { ...current.socialLinks, [key]: e.target.value },
+                    }))
+                  }
+                  placeholder="https://"
+                  className={HUB_FIELD_CLASS}
+                />
+              </label>
+            ))}
           </div>
         </Card>
       </div>
@@ -294,25 +381,17 @@ export function SettingsView({ settings }: { settings: SiteSettings }) {
           </span>
         }
       >
-        {addressFilled ? (
-          <p className="mb-4 text-sm leading-relaxed text-white/80">
-            {addressLines.join(", ")}
-          </p>
-        ) : null}
-        <dl className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-white/[0.02] outline outline-1 outline-white/[0.06]">
-          {addressFields.map(({ label, value }) => (
-            <div
-              key={label}
-              className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-white/[0.03]"
-            >
-              <dt className="w-28 shrink-0 text-xs text-white/45">{label}</dt>
-              <dd className="min-w-0 flex-1 truncate text-[13px] text-white/90" title={value}>
-                {value || <span className="text-white/30">—</span>}
-              </dd>
-              {value ? <CopyButton value={value} label={label} /> : <span className="size-7" />}
-            </div>
-          ))}
-        </dl>
+        <Field
+          label="Address"
+          value={formatAddressLine(settings.address)}
+          onChange={(line1) =>
+            setSettings((current) => ({
+              ...current,
+              address: { ...emptyAddress(), line1 },
+            }))
+          }
+          placeholder="Street, city, country"
+        />
       </Card>
     </div>
   );

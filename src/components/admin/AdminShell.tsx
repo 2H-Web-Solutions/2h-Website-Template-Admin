@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Clock,
@@ -27,6 +27,7 @@ import {
   Settings,
   X,
 } from "lucide-react";
+import { AdminSpinner } from "@/components/admin/AdminRouteLoading";
 import { clearAdminSession } from "@/lib/admin-client-auth";
 import { cn } from "@/lib/utils";
 
@@ -59,6 +60,25 @@ function isNavActive(item: NavItem, pathname: string): boolean {
   const href = item.href.replace(/\/+$/, "") || "/";
   if (item.exact) return path === href;
   return path === href || path.startsWith(`${href}/`);
+}
+
+function AdminNavIcon({
+  icon: Icon,
+  active,
+}: {
+  icon: typeof LayoutDashboard;
+  active: boolean;
+}) {
+  const { pending } = useLinkStatus();
+  if (pending) {
+    return (
+      <AdminSpinner
+        className="size-4.5 shrink-0"
+        trackClassName={active ? "border-black border-t-[#111111]" : undefined}
+      />
+    );
+  }
+  return <Icon className="size-4.5 shrink-0" strokeWidth={active ? 2.1 : 1.7} />;
 }
 
 function getInitials(name: string, email: string): string {
@@ -238,7 +258,6 @@ export function AdminShell({
             ) : null}
 
             {ADMIN_NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
               const active = activeHref === item.href;
               return (
                 <li key={item.href} className="relative z-[1] w-full">
@@ -264,10 +283,7 @@ export function AdminShell({
                         : "text-white/55 hover:bg-[#333] hover:text-white"
                     )}
                   >
-                    <Icon
-                      className="size-4.5 shrink-0"
-                      strokeWidth={active ? 2.1 : 1.7}
-                    />
+                    <AdminNavIcon icon={item.icon} active={active} />
                     {!isCollapsed ? (
                       <span className="truncate">{item.label}</span>
                     ) : null}

@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import type { CmsPage, SiteSettings } from "@/lib/types";
+import type { CmsPage, NavigationConfig, SiteSettings } from "@/lib/types";
 
 type SiteHeaderProps = {
   settings: SiteSettings;
   navPages: CmsPage[];
+  navigation?: NavigationConfig;
 };
 
-export function SiteHeader({ settings, navPages }: SiteHeaderProps) {
+export function SiteHeader({ settings, navPages, navigation }: SiteHeaderProps) {
+  const ctaLabel = navigation?.headerCtaLabel?.trim() || "Get in touch";
+  const ctaHref = navigation?.headerCtaHref?.trim() || "/contact";
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-black/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -54,10 +57,10 @@ export function SiteHeader({ settings, navPages }: SiteHeaderProps) {
 
         <div className="flex items-center gap-2">
           <Link
-            href="/contact"
+            href={ctaHref}
             className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-black shadow-[0_8px_18px_-10px_rgba(198,245,50,0.65)] transition-transform hover:scale-[1.02]"
           >
-            Get in touch
+            {ctaLabel}
             <ArrowUpRight className="size-3.5" />
           </Link>
         </div>

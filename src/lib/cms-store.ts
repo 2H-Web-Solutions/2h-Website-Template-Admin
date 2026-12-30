@@ -17,6 +17,7 @@ import type {
   LeadSubmission,
   MediaItem,
   NavigationConfig,
+  OpeningHours,
   PageSection,
   SiteSettings,
 } from "./types";
@@ -330,6 +331,15 @@ export async function getSectionsByPageSlug(
   return db.sections
     .filter((s) => s.pageSlug === pageSlug && s.visible)
     .sort((a, b) => a.order - b.order);
+}
+
+export async function updateOpeningHours(
+  hours: OpeningHours
+): Promise<OpeningHours> {
+  const db = await readCmsDb();
+  db.openingHours = normalizeOpeningHours(hours);
+  await writeCmsDb(db);
+  return db.openingHours;
 }
 
 export async function updateNavigation(

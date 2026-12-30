@@ -83,15 +83,21 @@ export function hasAddress(address?: SiteAddress | null): boolean {
   );
 }
 
-export function formatAddressLines(address?: SiteAddress | null): string[] {
-  if (!address || !hasAddress(address)) return [];
+export function formatAddressLine(address?: SiteAddress | null): string {
+  if (!address || !hasAddress(address)) return "";
   const cityLine = [address.city, address.region, address.postalCode]
     .map((part) => part.trim())
     .filter(Boolean)
     .join(", ");
   return [address.line1, address.line2, cityLine, address.country]
     .map((part) => part.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .join(", ");
+}
+
+export function formatAddressLines(address?: SiteAddress | null): string[] {
+  const line = formatAddressLine(address);
+  return line ? [line] : [];
 }
 
 export function formatHoursRange(day: OpeningHoursDay): string {
